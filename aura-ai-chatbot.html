@@ -659,6 +659,48 @@
   .key-row{display:flex;gap:8px;}
   .key-row input{flex:1;min-width:0;}
   .key-row .test-btn{margin-top:0;flex:none;}
+
+  /* ---------- PPT Maker modal ---------- */
+  .ppt-theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .ppt-theme-opt{
+    border:2px solid var(--border);border-radius:12px;padding:8px 6px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:var(--text-soft);
+    transition:border-color .15s;text-align:center;
+  }
+  .ppt-theme-opt.selected{border-color:var(--accent2);color:var(--text);}
+  .ppt-theme-swatch{width:100%;height:26px;border-radius:7px;}
+  .ppt-custom-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+  .ppt-custom-row{display:flex;gap:8px;align-items:center;}
+  .ppt-custom-row input{flex:1;}
+  .ppt-custom-row .remove-chip{
+    position:static;width:26px;height:26px;border-radius:50%;border:none;flex:none;
+    background:var(--surface);color:var(--text-soft);cursor:pointer;font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .ppt-custom-row .remove-chip:hover{background:var(--surface-hover);}
+  .ppt-add-btn{
+    background:none;border:1px dashed var(--border);color:var(--accent2);
+    padding:8px 12px;border-radius:12px;font-size:13px;cursor:pointer;width:100%;
+    font-family:inherit;
+  }
+  .ppt-add-btn:hover{background:var(--surface-hover);}
+  .ppt-status{
+    display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-soft);margin-top:14px;min-height:16px;
+  }
+  .ppt-status .spin{
+    width:13px;height:13px;border-radius:50%;flex:none;
+    border:2px solid var(--border);border-top-color:var(--accent2);
+    animation:ppt-spin .7s linear infinite;display:none;
+  }
+  .ppt-status.busy .spin{display:block;}
+  @keyframes ppt-spin{to{transform:rotate(360deg);}}
+  .ppt-preview{margin-top:12px;display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto;}
+  .ppt-preview-item{
+    font-size:12.5px;color:var(--text);background:var(--surface);border-radius:8px;
+    padding:6px 10px;display:flex;gap:8px;
+  }
+  .ppt-preview-item .num{color:var(--text-soft);flex:none;}
+
   .api-status{
     display:flex;align-items:center;gap:8px;
     font-size:12.5px;color:var(--text-soft);
@@ -947,6 +989,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
             Generate code
           </button>
+          <button id="menuMakePPT">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            Make a PPT (AI) — any topic
+          </button>
           <button id="menuFollowWorldCup">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
             Follow the FIFA World Cup
@@ -1160,6 +1206,75 @@
     <p class="hint">Created by <b>Mr. Dhyan Panchal</b>.</p>
     <p class="hint" style="margin-top:4px;opacity:.7;">© 2026 Aura-ai-chatbot.com</p>
     <p class="hint">Managed by <b>Mr. Kenil Thakkar</b>.</p>
+  </div>
+</div>
+
+<!-- PPT Maker modal -->
+<div class="overlay" id="pptOverlay">
+  <div class="modal">
+    <h3>PPT Maker <button class="close" id="closePptModal">✕</button></h3>
+    <p class="hint">Give Aura any topic and it will write, structure, and design a full slide deck, then download it as a real .pptx file you can open in PowerPoint, Keynote, or Google Slides. With an API key set in API settings, the outline is written by AI; without one, a template-based demo deck is generated locally instead.</p>
+
+    <div class="field">
+      <label>Topic</label>
+      <input type="text" id="pptTopicInput" placeholder="e.g. Climate change, Marketing 101, The history of jazz...">
+    </div>
+
+    <div class="field">
+      <label>Number of slides <span class="val" id="pptCountVal">10</span></label>
+      <input type="range" id="pptCountRange" min="4" max="20" step="1" value="10">
+    </div>
+
+    <div class="field">
+      <label>Theme</label>
+      <div class="ppt-theme-grid" id="pptThemeGrid">
+        <div class="ppt-theme-opt selected" data-theme="professional">
+          <div class="ppt-theme-swatch" style="background:linear-gradient(135deg,#1a73e8,#8ab4f8);"></div>
+          Professional Blue
+        </div>
+        <div class="ppt-theme-opt" data-theme="dark">
+          <div class="ppt-theme-swatch" style="background:linear-gradient(135deg,#131314,#669df6);"></div>
+          Dark Modern
+        </div>
+        <div class="ppt-theme-opt" data-theme="minimal">
+          <div class="ppt-theme-swatch" style="background:linear-gradient(135deg,#fafafa,#c9c9c9);border:1px solid var(--border);"></div>
+          Minimal Light
+        </div>
+        <div class="ppt-theme-opt" data-theme="sunset">
+          <div class="ppt-theme-swatch" style="background:linear-gradient(135deg,#ff7a45,#ff477e);"></div>
+          Vibrant Sunset
+        </div>
+        <div class="ppt-theme-opt" data-theme="nature">
+          <div class="ppt-theme-swatch" style="background:linear-gradient(135deg,#2e7d32,#a5d6a7);"></div>
+          Nature Green
+        </div>
+        <div class="ppt-theme-opt" data-theme="royal">
+          <div class="ppt-theme-swatch" style="background:linear-gradient(135deg,#4a148c,#ba68c8);"></div>
+          Royal Purple
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Custom slides <span class="val">optional — force include these</span></label>
+      <div class="ppt-custom-list" id="pptCustomList"></div>
+      <button class="ppt-add-btn" id="pptAddCustomBtn" type="button">+ Add a custom slide topic</button>
+    </div>
+
+    <div class="field">
+      <label>Extra instructions <span class="val">optional</span></label>
+      <textarea id="pptInstructionsInput" rows="2" placeholder="e.g. Keep it beginner-friendly, focus on India, include statistics..." style="width:100%;resize:vertical;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:12px;font-size:14px;font-family:inherit;"></textarea>
+    </div>
+
+    <button class="test-btn" id="pptGenerateBtn" style="width:100%;justify-content:center;">
+      🖥️ Generate &amp; download PPT
+    </button>
+
+    <div class="ppt-status" id="pptStatus">
+      <span class="spin"></span>
+      <span id="pptStatusText">Fill in a topic above, then generate.</span>
+    </div>
+    <div class="ppt-preview" id="pptPreview"></div>
   </div>
 </div>
 
@@ -1414,6 +1529,7 @@
   const menuGenerateImage = document.getElementById('menuGenerateImage');
   const menuGenerateVideo = document.getElementById('menuGenerateVideo');
   const menuGenerateCode = document.getElementById('menuGenerateCode');
+  const menuMakePPT = document.getElementById('menuMakePPT');
   const menuFollowWorldCup = document.getElementById('menuFollowWorldCup');
   const menuLearn = document.getElementById('menuLearn');
   const menuWrite = document.getElementById('menuWrite');
@@ -1539,6 +1655,10 @@
       ? 'Describe the code you want Aura to write...'
       : 'Message Aura, or tap the mic to speak...';
     promptInput.focus();
+  });
+  menuMakePPT.addEventListener('click', ()=>{
+    closeAttachMenu();
+    openPptModal();
   });
   menuFollowWorldCup.addEventListener('click', ()=>{
     closeAttachMenu();
@@ -2166,6 +2286,337 @@
     const usedSearch = !!(candidate && candidate.groundingMetadata);
     return { text: text || "I didn't get a text response back.", searchedWeb: usedSearch };
   }
+
+  /* =====================================================================
+     PPT Maker — AI-powered PowerPoint generator, reachable from the "+"
+     attach menu ("Make a PPT"). Takes any topic (plus optional forced
+     "custom slides" and free-text instructions), asks the currently
+     configured provider (Claude or Gemini) to write a structured slide
+     outline as JSON, then renders that outline into a real, downloadable
+     .pptx file entirely in the browser using the pptxgenjs library
+     (loaded lazily from a CDN on first use). With no API key set it
+     falls back to a local template-based outline generator, mirroring
+     how image/video/code generation degrade gracefully in this app. */
+
+  const pptOverlay = document.getElementById('pptOverlay');
+  const pptTopicInput = document.getElementById('pptTopicInput');
+  const pptCountRange = document.getElementById('pptCountRange');
+  const pptCountVal = document.getElementById('pptCountVal');
+  const pptThemeGrid = document.getElementById('pptThemeGrid');
+  const pptCustomList = document.getElementById('pptCustomList');
+  const pptAddCustomBtn = document.getElementById('pptAddCustomBtn');
+  const pptInstructionsInput = document.getElementById('pptInstructionsInput');
+  const pptGenerateBtn = document.getElementById('pptGenerateBtn');
+  const pptStatus = document.getElementById('pptStatus');
+  const pptStatusText = document.getElementById('pptStatusText');
+  const pptPreview = document.getElementById('pptPreview');
+
+  let pptCustomSlides = [''];
+  let pptSelectedTheme = 'professional';
+  let pptBusy = false;
+  let pptxLibPromise = null;
+
+  const PPT_THEMES = {
+    professional: { bg:'FFFFFF', title:'1A73E8', body:'202124', accent:'4285F4', titleFontColor:'FFFFFF' },
+    dark:         { bg:'131314', title:'8AB4F8', body:'E8EAED', accent:'669DF6', titleFontColor:'131314' },
+    minimal:      { bg:'FAFAFA', title:'202124', body:'5F6368', accent:'9AA0A6', titleFontColor:'202124' },
+    sunset:       { bg:'FFF4EE', title:'FF477E', body:'4A2E2E', accent:'FF7A45', titleFontColor:'FFFFFF' },
+    nature:       { bg:'F1F8F1', title:'2E7D32', body:'2E3D2E', accent:'66BB6A', titleFontColor:'FFFFFF' },
+    royal:        { bg:'F7F1FB', title:'4A148C', body:'3A2E4A', accent:'BA68C8', titleFontColor:'FFFFFF' }
+  };
+
+  function openPptModal(){
+    pptOverlay.classList.add('open');
+    if(isMobile()) setSidebarOpen(false);
+    renderPptCustomList();
+    pptStatus.classList.remove('busy');
+    pptStatusText.textContent = currentProviderSettings().key
+      ? 'Fill in a topic above, then generate. AI will write the outline.'
+      : 'Fill in a topic above, then generate. No API key set — using a local demo outline (add one in API settings for real AI content).';
+    pptPreview.innerHTML = '';
+    pptTopicInput.focus();
+  }
+  function closePptModalFn(){ pptOverlay.classList.remove('open'); }
+  document.getElementById('closePptModal').addEventListener('click', closePptModalFn);
+  pptOverlay.addEventListener('click', (e)=>{ if(e.target === pptOverlay) closePptModalFn(); });
+
+  pptCountRange.addEventListener('input', ()=>{ pptCountVal.textContent = pptCountRange.value; });
+
+  pptThemeGrid.querySelectorAll('.ppt-theme-opt').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      pptThemeGrid.querySelectorAll('.ppt-theme-opt').forEach(o=>o.classList.remove('selected'));
+      opt.classList.add('selected');
+      pptSelectedTheme = opt.getAttribute('data-theme');
+    });
+  });
+
+  function renderPptCustomList(){
+    pptCustomList.innerHTML = '';
+    pptCustomSlides.forEach((val, idx)=>{
+      const row = document.createElement('div');
+      row.className = 'ppt-custom-row';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = 'e.g. "Our pricing plans" or "Case study: Acme Corp"';
+      input.value = val;
+      input.addEventListener('input', ()=>{ pptCustomSlides[idx] = input.value; });
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'remove-chip';
+      rm.textContent = '✕';
+      rm.title = 'Remove this custom slide';
+      rm.addEventListener('click', ()=>{
+        pptCustomSlides.splice(idx, 1);
+        if(!pptCustomSlides.length) pptCustomSlides = [''];
+        renderPptCustomList();
+      });
+      row.appendChild(input);
+      row.appendChild(rm);
+      pptCustomList.appendChild(row);
+    });
+  }
+  pptAddCustomBtn.addEventListener('click', ()=>{
+    pptCustomSlides.push('');
+    renderPptCustomList();
+    const inputs = pptCustomList.querySelectorAll('input');
+    if(inputs.length) inputs[inputs.length-1].focus();
+  });
+
+  function setPptStatus(text, busy){
+    pptStatusText.textContent = text;
+    pptStatus.classList.toggle('busy', !!busy);
+  }
+
+  /* ---- Lazy-load pptxgenjs (only fetched the first time it's needed) ---- */
+  function loadPptxLib(){
+    if(window.PptxGenJS) return Promise.resolve();
+    if(pptxLibPromise) return pptxLibPromise;
+    pptxLibPromise = new Promise((resolve, reject)=>{
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error('Could not load the PowerPoint engine (pptxgenjs) — check your internet connection.'));
+      document.head.appendChild(script);
+    });
+    return pptxLibPromise;
+  }
+
+  /* ---- Single-shot raw completions (no chat history) for outline JSON ---- */
+  async function rawClaudeCompletion(prompt, key, model){
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({ model: model, max_tokens: 3000, messages: [{ role: 'user', content: prompt }] })
+    });
+    if(!response.ok){
+      let detail = '';
+      try{ const errJson = await response.json(); detail = errJson.error && errJson.error.message ? errJson.error.message : JSON.stringify(errJson); }
+      catch(e){ detail = response.statusText; }
+      throw new Error(detail || ('HTTP ' + response.status));
+    }
+    const data = await response.json();
+    return (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
+  }
+
+  async function rawGeminiCompletion(prompt, key, model){
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+    });
+    if(!response.ok){
+      let detail = '';
+      try{ const errJson = await response.json(); detail = errJson.error && errJson.error.message ? errJson.error.message : JSON.stringify(errJson); }
+      catch(e){ detail = response.statusText; }
+      throw new Error(detail || ('HTTP ' + response.status));
+    }
+    const data = await response.json();
+    const candidate = data.candidates && data.candidates[0];
+    const parts = (candidate && candidate.content && candidate.content.parts) || [];
+    return parts.map(p => p.text || '').join('\n');
+  }
+
+  function extractJsonArray(raw){
+    let cleaned = (raw || '').trim().replace(/^```[a-zA-Z]*\n?/, '').replace(/```$/, '').trim();
+    const start = cleaned.indexOf('[');
+    const end = cleaned.lastIndexOf(']');
+    if(start !== -1 && end !== -1 && end > start) cleaned = cleaned.slice(start, end + 1);
+    return JSON.parse(cleaned);
+  }
+
+  async function generateSlidesWithAI(topic, count, customSlides, instructions){
+    const provider = apiSettings.provider;
+    const settings = apiSettings[provider];
+    const customLine = customSlides.length
+      ? ('Make sure a slide is included for each of these exact subtopics, placed wherever fits best in the deck: ' +
+         customSlides.map(s => '"' + s + '"').join(', ') + '.')
+      : '';
+    const instructionLine = instructions ? ('Additional instructions from the user: ' + instructions) : '';
+    const prompt =
+      'You are an expert presentation writer creating slide content for a PowerPoint deck on the topic: "' + topic + '". ' +
+      'Respond with ONLY raw JSON — no markdown code fences, no commentary before or after — a JSON array of exactly ' + count + ' slide objects. ' +
+      'Each object has: "title" (a short slide title, under 8 words) and "bullets" (an array of 3 to 5 short, punchy, information-dense bullet strings, no sub-bullets, no trailing periods). ' +
+      'Slide 1 must be a cover/title slide: "title" is the presentation title, "bullets" is a single-item array with a short subtitle line. ' +
+      'The final slide must be a closing slide (e.g. summary, key takeaways, or "Thank You / Questions"). ' +
+      customLine + ' ' + instructionLine +
+      ' Output must start with [ and end with ] and be valid JSON with no trailing commas.';
+    const raw = provider === 'gemini'
+      ? await rawGeminiCompletion(prompt, settings.key, settings.model)
+      : await rawClaudeCompletion(prompt, settings.key, settings.model);
+    const parsed = extractJsonArray(raw);
+    if(!Array.isArray(parsed) || !parsed.length) throw new Error('Unexpected AI response format');
+    return parsed.map(s => ({
+      title: String((s && s.title) || 'Untitled Slide').slice(0, 120),
+      bullets: Array.isArray(s && s.bullets) ? s.bullets.map(b => String(b)).filter(Boolean).slice(0, 6) : []
+    }));
+  }
+
+  /* ---- Local, offline fallback outline (no API key set) ---- */
+  function generateSlidesLocally(topic, count, customSlides){
+    const t = (topic || 'Your Topic').trim();
+    const generic = [
+      { title: 'Overview', bullets: ['What ' + t + ' is, in one line', 'Why it matters right now', 'What this deck covers'] },
+      { title: 'Background', bullets: ['Where ' + t + ' comes from', 'Key milestones so far', 'The current landscape'] },
+      { title: 'Key Points', bullets: ['Core idea #1 about ' + t, 'Core idea #2', 'Core idea #3'] },
+      { title: 'Benefits', bullets: ['Advantage #1', 'Advantage #2', 'Advantage #3'] },
+      { title: 'Challenges', bullets: ['Common obstacle #1', 'Common obstacle #2', 'How teams work around them'] },
+      { title: 'Real-World Examples', bullets: ['Example #1 of ' + t, 'Example #2', 'What we can learn from it'] },
+      { title: 'Best Practices', bullets: ['Practice #1', 'Practice #2', 'Practice #3'] },
+      { title: 'Next Steps', bullets: ['Immediate action #1', 'Immediate action #2', 'A longer-term plan'] }
+    ];
+    const custom = customSlides.filter(Boolean).map(c => ({
+      title: c, bullets: ['A key point about ' + c, 'Why it matters here', 'How it connects to ' + t]
+    }));
+    const middleTarget = Math.max(count - 2, custom.length, 1);
+    const middle = [];
+    let gi = 0, ci = 0;
+    for(let i = 0; i < middleTarget; i++){
+      if(ci < custom.length && i % 2 === 1){ middle.push(custom[ci]); ci++; }
+      else { middle.push(generic[gi % generic.length]); gi++; }
+    }
+    while(ci < custom.length) middle.push(custom[ci++]);
+    const slides = [
+      { title: t, bullets: ['A quick, clear look at ' + t] },
+      ...middle,
+      { title: 'Thank You', bullets: ['Questions & discussion', 'Get in touch for next steps'] }
+    ];
+    return slides.length > count ? slides.slice(0, count - 1).concat(slides[slides.length - 1]) : slides;
+  }
+
+  /* ---- Build & download the actual .pptx using pptxgenjs ---- */
+  async function buildAndDownloadPptx(topic, theme, slides){
+    await loadPptxLib();
+    const c = PPT_THEMES[theme] || PPT_THEMES.professional;
+    const pptx = new window.PptxGenJS();
+    pptx.defineLayout({ name: 'AURA_WIDE', width: 13.33, height: 7.5 });
+    pptx.layout = 'AURA_WIDE';
+    pptx.author = 'Aura AI Chat';
+    pptx.title = topic;
+
+    slides.forEach((slide, idx)=>{
+      const s = pptx.addSlide();
+      s.background = { color: c.bg };
+      if(idx === 0){
+        s.addShape('rect', { x: 0, y: 0, w: 13.33, h: 7.5, fill: { color: c.title } });
+        s.addText(slide.title, {
+          x: 0.8, y: 2.7, w: 11.7, h: 1.6, fontFace: 'Arial', fontSize: 40, bold: true,
+          color: c.titleFontColor, align: 'left'
+        });
+        if(slide.bullets[0]){
+          s.addText(slide.bullets[0], {
+            x: 0.8, y: 4.15, w: 11.7, h: 0.8, fontFace: 'Arial', fontSize: 18,
+            color: c.titleFontColor, align: 'left', transparency: 10
+          });
+        }
+        s.addShape('rect', { x: 0.8, y: 2.5, w: 1.4, h: 0.06, fill: { color: c.accent } });
+      } else {
+        s.addShape('rect', { x: 0, y: 0, w: 13.33, h: 1.15, fill: { color: c.title } });
+        s.addText(slide.title, {
+          x: 0.6, y: 0, w: 12.1, h: 1.15, fontFace: 'Arial', fontSize: 26, bold: true,
+          color: c.titleFontColor, align: 'left', valign: 'middle'
+        });
+        const bulletText = (slide.bullets.length ? slide.bullets : ['—']).map(b => ({
+          text: b, options: { bullet: { code: '25CF', indent: 22 }, breakLine: true, paraSpaceAfter: 14 }
+        }));
+        s.addText(bulletText, {
+          x: 0.9, y: 1.7, w: 11.5, h: 5.2, fontFace: 'Arial', fontSize: 18,
+          color: c.body, align: 'left', valign: 'top'
+        });
+        s.addText(String(idx + 1) + ' / ' + slides.length, {
+          x: 12.4, y: 7.1, w: 0.8, h: 0.35, fontFace: 'Arial', fontSize: 10, color: c.body, align: 'right'
+        });
+      }
+    });
+
+    const safeName = (topic || 'presentation').trim().replace(/[^a-zA-Z0-9 _-]/g, '').slice(0, 60) || 'presentation';
+    await pptx.writeFile({ fileName: safeName + '.pptx' });
+    return safeName + '.pptx';
+  }
+
+  pptGenerateBtn.addEventListener('click', async ()=>{
+    if(pptBusy) return;
+    const topic = pptTopicInput.value.trim();
+    if(!topic){
+      setPptStatus('⚠️ Please enter a topic first.', false);
+      pptTopicInput.focus();
+      return;
+    }
+    const count = parseInt(pptCountRange.value, 10) || 10;
+    const customSlides = pptCustomSlides.map(s => s.trim()).filter(Boolean);
+    const instructions = pptInstructionsInput.value.trim();
+    const hasKey = !!currentProviderSettings().key;
+
+    pptBusy = true;
+    pptGenerateBtn.disabled = true;
+    pptPreview.innerHTML = '';
+    setPptStatus(hasKey ? 'Asking AI to write your slide outline…' : 'Building a local demo outline…', true);
+
+    try{
+      let slides;
+      if(hasKey){
+        try{
+          slides = await generateSlidesWithAI(topic, count, customSlides, instructions);
+        }catch(err){
+          setPptStatus('⚠️ AI outline failed (' + err.message + ') — using local demo outline instead…', true);
+          slides = generateSlidesLocally(topic, count, customSlides);
+        }
+      } else {
+        slides = generateSlidesLocally(topic, count, customSlides);
+      }
+
+      setPptStatus('Designing and building your PowerPoint file…', true);
+      const fileName = await buildAndDownloadPptx(topic, pptSelectedTheme, slides);
+
+      pptPreview.innerHTML = '';
+      slides.forEach((sl, i)=>{
+        const item = document.createElement('div');
+        item.className = 'ppt-preview-item';
+        item.innerHTML = '<span class="num">' + (i + 1) + '.</span><span>' + escapeHtml(sl.title) + '</span>';
+        pptPreview.appendChild(item);
+      });
+
+      setPptStatus('✅ Downloaded ' + fileName + ' (' + slides.length + ' slides).', false);
+
+      const chat = getActiveChat();
+      if(chat){
+        const summary = '🖥️ Generated a ' + slides.length + '-slide PowerPoint on "' + topic + '" (' +
+          (hasKey ? 'AI-written' : 'local demo') + ' outline, ' + pptSelectedTheme + ' theme) — downloaded as ' + fileName + '.';
+        chat.messages.push({ role: 'ai', text: summary });
+        appendBubble('ai', summary, false);
+      }
+    }catch(err){
+      setPptStatus('⚠️ Could not build the PowerPoint: ' + err.message, false);
+    }finally{
+      pptBusy = false;
+      pptGenerateBtn.disabled = false;
+    }
+  });
 
   /* ---------------- Offline demo image generator ----------------
      Used when no Gemini key is set, so "Generate an image" still
