@@ -669,6 +669,10 @@
   }
   .ppt-theme-opt.selected{border-color:var(--accent2);color:var(--text);}
   .ppt-theme-swatch{width:100%;height:26px;border-radius:7px;}
+  .ppt-custom-theme{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;}
+  .ppt-custom-theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .ppt-custom-theme-grid label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--text-soft);}
+  .ppt-custom-theme-grid input[type="color"]{width:36px;height:26px;border:1px solid var(--border);border-radius:7px;padding:0;background:none;cursor:pointer;}
   .ppt-custom-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
   .ppt-custom-row{display:flex;gap:8px;align-items:center;}
   .ppt-custom-row input{flex:1;}
@@ -1222,11 +1226,15 @@
 
     <div class="field">
       <label>Number of slides <span class="val" id="pptCountVal">10</span></label>
-      <input type="range" id="pptCountRange" min="4" max="20" step="1" value="10">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <input type="range" id="pptCountRange" min="4" max="30" step="1" value="10" style="flex:1;">
+        <input type="number" id="pptCountNumber" min="4" max="30" step="1" value="10" style="width:64px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:10px;font-size:14px;font-family:inherit;">
+      </div>
+      <div class="val" style="margin-top:4px;">Type an exact number (e.g. 24, 25) or drag the slider — up to 30 slides.</div>
     </div>
 
     <div class="field">
-      <label>Theme</label>
+      <label>Theme pack</label>
       <div class="ppt-theme-grid" id="pptThemeGrid">
         <div class="ppt-theme-opt selected" data-theme="professional">
           <div class="ppt-theme-swatch" style="background:linear-gradient(135deg,#1a73e8,#8ab4f8);"></div>
@@ -1252,13 +1260,72 @@
           <div class="ppt-theme-swatch" style="background:linear-gradient(135deg,#4a148c,#ba68c8);"></div>
           Royal Purple
         </div>
+        <div class="ppt-theme-opt" data-theme="ocean">
+          <div class="ppt-theme-swatch" style="background:linear-gradient(135deg,#00695c,#4dd0e1);"></div>
+          Ocean Teal
+        </div>
+        <div class="ppt-theme-opt" data-theme="gold">
+          <div class="ppt-theme-swatch" style="background:linear-gradient(135deg,#212121,#d4af37);"></div>
+          Charcoal Gold
+        </div>
+        <div class="ppt-theme-opt" data-theme="berry">
+          <div class="ppt-theme-swatch" style="background:linear-gradient(135deg,#ad1457,#f48fb1);"></div>
+          Berry Pink
+        </div>
+        <div class="ppt-theme-opt" data-theme="mono">
+          <div class="ppt-theme-swatch" style="background:linear-gradient(135deg,#263238,#78909c);"></div>
+          Slate Mono
+        </div>
+        <div class="ppt-theme-opt" data-theme="custom">
+          <div class="ppt-theme-swatch" style="background:conic-gradient(from 180deg,#ff477e,#ffce45,#4dd0e1,#4a148c,#ff477e);"></div>
+          Design your own
+        </div>
       </div>
+      <div class="ppt-custom-theme" id="pptCustomThemeRow" style="display:none;margin-top:10px;">
+        <div class="ppt-custom-theme-grid">
+          <label>Background <input type="color" id="pptColorBg" value="#ffffff"></label>
+          <label>Title bar <input type="color" id="pptColorTitle" value="#1a73e8"></label>
+          <label>Accent <input type="color" id="pptColorAccent" value="#4285f4"></label>
+          <label>Body text <input type="color" id="pptColorBody" value="#202124"></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Font</label>
+      <select id="pptFontSelect" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:12px;font-size:14px;font-family:inherit;">
+        <option value="Arial">Arial (default)</option>
+        <option value="Calibri">Calibri</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Verdana">Verdana</option>
+        <option value="Trebuchet MS">Trebuchet MS</option>
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Poppins">Poppins</option>
+        <option value="Montserrat">Montserrat</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Slide layout</label>
+      <select id="pptLayoutSelect" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:12px;font-size:14px;font-family:inherit;">
+        <option value="classic">Classic — title bar + bullets</option>
+        <option value="twocol">Two-column — bullets split across columns</option>
+        <option value="statement">Big statement — centered, large text</option>
+      </select>
     </div>
 
     <div class="field">
       <label>Custom slides <span class="val">optional — force include these</span></label>
       <div class="ppt-custom-list" id="pptCustomList"></div>
       <button class="ppt-add-btn" id="pptAddCustomBtn" type="button">+ Add a custom slide topic</button>
+    </div>
+
+    <div class="field">
+      <label>Branding <span class="val">optional</span></label>
+      <input type="text" id="pptFooterInput" placeholder="Custom footer text, e.g. your name or company (shown on every slide)">
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;color:var(--text-soft);cursor:pointer;">
+        <input type="checkbox" id="pptShowNumbers" checked style="width:auto;"> Show slide numbers
+      </label>
     </div>
 
     <div class="field">
@@ -2301,8 +2368,18 @@
   const pptOverlay = document.getElementById('pptOverlay');
   const pptTopicInput = document.getElementById('pptTopicInput');
   const pptCountRange = document.getElementById('pptCountRange');
+  const pptCountNumber = document.getElementById('pptCountNumber');
   const pptCountVal = document.getElementById('pptCountVal');
   const pptThemeGrid = document.getElementById('pptThemeGrid');
+  const pptCustomThemeRow = document.getElementById('pptCustomThemeRow');
+  const pptColorBg = document.getElementById('pptColorBg');
+  const pptColorTitle = document.getElementById('pptColorTitle');
+  const pptColorAccent = document.getElementById('pptColorAccent');
+  const pptColorBody = document.getElementById('pptColorBody');
+  const pptFontSelect = document.getElementById('pptFontSelect');
+  const pptLayoutSelect = document.getElementById('pptLayoutSelect');
+  const pptFooterInput = document.getElementById('pptFooterInput');
+  const pptShowNumbers = document.getElementById('pptShowNumbers');
   const pptCustomList = document.getElementById('pptCustomList');
   const pptAddCustomBtn = document.getElementById('pptAddCustomBtn');
   const pptInstructionsInput = document.getElementById('pptInstructionsInput');
@@ -2316,14 +2393,34 @@
   let pptBusy = false;
   let pptxLibPromise = null;
 
+  const PPT_MIN_SLIDES = 4, PPT_MAX_SLIDES = 30;
+
   const PPT_THEMES = {
     professional: { bg:'FFFFFF', title:'1A73E8', body:'202124', accent:'4285F4', titleFontColor:'FFFFFF' },
     dark:         { bg:'131314', title:'8AB4F8', body:'E8EAED', accent:'669DF6', titleFontColor:'131314' },
     minimal:      { bg:'FAFAFA', title:'202124', body:'5F6368', accent:'9AA0A6', titleFontColor:'202124' },
     sunset:       { bg:'FFF4EE', title:'FF477E', body:'4A2E2E', accent:'FF7A45', titleFontColor:'FFFFFF' },
     nature:       { bg:'F1F8F1', title:'2E7D32', body:'2E3D2E', accent:'66BB6A', titleFontColor:'FFFFFF' },
-    royal:        { bg:'F7F1FB', title:'4A148C', body:'3A2E4A', accent:'BA68C8', titleFontColor:'FFFFFF' }
+    royal:        { bg:'F7F1FB', title:'4A148C', body:'3A2E4A', accent:'BA68C8', titleFontColor:'FFFFFF' },
+    ocean:        { bg:'F0FAF9', title:'00695C', body:'0D3B36', accent:'4DD0E1', titleFontColor:'FFFFFF' },
+    gold:         { bg:'1B1B1B', title:'212121', body:'ECE6D6', accent:'D4AF37', titleFontColor:'D4AF37' },
+    berry:        { bg:'FFF3F8', title:'AD1457', body:'4A1030', accent:'F48FB1', titleFontColor:'FFFFFF' },
+    mono:         { bg:'ECEFF1', title:'263238', body:'263238', accent:'78909C', titleFontColor:'FFFFFF' }
   };
+
+  function getCustomTheme(){
+    const hex = (input, fallback)=> ((input && input.value) || fallback).replace('#','').toUpperCase();
+    const bg = hex(pptColorBg, 'FFFFFF');
+    // Body text auto-contrasts isn't guaranteed by the color picker, so just
+    // use whatever the user chose — that's the point of "design your own".
+    return {
+      bg,
+      title: hex(pptColorTitle, '1A73E8'),
+      body: hex(pptColorBody, '202124'),
+      accent: hex(pptColorAccent, '4285F4'),
+      titleFontColor: hex(pptColorTitle, '1A73E8') === bg ? '000000' : 'FFFFFF'
+    };
+  }
 
   function openPptModal(){
     pptOverlay.classList.add('open');
@@ -2334,19 +2431,29 @@
       ? 'Fill in a topic above, then generate. AI will write the outline.'
       : 'Fill in a topic above, then generate. No API key set — using a local demo outline (add one in API settings for real AI content).';
     pptPreview.innerHTML = '';
+    pptCustomThemeRow.style.display = pptSelectedTheme === 'custom' ? 'block' : 'none';
     pptTopicInput.focus();
   }
   function closePptModalFn(){ pptOverlay.classList.remove('open'); }
   document.getElementById('closePptModal').addEventListener('click', closePptModalFn);
   pptOverlay.addEventListener('click', (e)=>{ if(e.target === pptOverlay) closePptModalFn(); });
 
-  pptCountRange.addEventListener('input', ()=>{ pptCountVal.textContent = pptCountRange.value; });
+  function setPptCount(n){
+    n = Math.max(PPT_MIN_SLIDES, Math.min(PPT_MAX_SLIDES, parseInt(n, 10) || 10));
+    pptCountRange.value = n;
+    pptCountNumber.value = n;
+    pptCountVal.textContent = n;
+  }
+  pptCountRange.addEventListener('input', ()=> setPptCount(pptCountRange.value));
+  pptCountNumber.addEventListener('input', ()=> setPptCount(pptCountNumber.value));
+  pptCountNumber.addEventListener('blur', ()=> setPptCount(pptCountNumber.value));
 
   pptThemeGrid.querySelectorAll('.ppt-theme-opt').forEach(opt=>{
     opt.addEventListener('click', ()=>{
       pptThemeGrid.querySelectorAll('.ppt-theme-opt').forEach(o=>o.classList.remove('selected'));
       opt.classList.add('selected');
       pptSelectedTheme = opt.getAttribute('data-theme');
+      pptCustomThemeRow.style.display = pptSelectedTheme === 'custom' ? 'block' : 'none';
     });
   });
 
@@ -2411,7 +2518,7 @@
         'anthropic-version': '2023-06-01',
         'anthropic-dangerous-direct-browser-access': 'true'
       },
-      body: JSON.stringify({ model: model, max_tokens: 3000, messages: [{ role: 'user', content: prompt }] })
+      body: JSON.stringify({ model: model, max_tokens: 4096, messages: [{ role: 'user', content: prompt }] })
     });
     if(!response.ok){
       let detail = '';
@@ -2510,14 +2617,32 @@
   }
 
   /* ---- Build & download the actual .pptx using pptxgenjs ---- */
-  async function buildAndDownloadPptx(topic, theme, slides){
+  async function buildAndDownloadPptx(topic, theme, slides, opts){
+    opts = opts || {};
+    const font = opts.font || 'Arial';
+    const layout = opts.layout || 'classic';
+    const footer = (opts.footer || '').trim();
+    const showNumbers = opts.showNumbers !== false;
     await loadPptxLib();
-    const c = PPT_THEMES[theme] || PPT_THEMES.professional;
+    const c = theme === 'custom' ? getCustomTheme() : (PPT_THEMES[theme] || PPT_THEMES.professional);
     const pptx = new window.PptxGenJS();
     pptx.defineLayout({ name: 'AURA_WIDE', width: 13.33, height: 7.5 });
     pptx.layout = 'AURA_WIDE';
-    pptx.author = 'Aura AI Chat';
+    pptx.author = footer || 'Aura AI Chat';
     pptx.title = topic;
+
+    function addFooterBits(s, idx){
+      if(footer){
+        s.addText(footer, {
+          x: 0.6, y: 7.1, w: 6, h: 0.35, fontFace: font, fontSize: 10, color: c.body, align: 'left', transparency: 15
+        });
+      }
+      if(showNumbers){
+        s.addText(String(idx + 1) + ' / ' + slides.length, {
+          x: 12.4, y: 7.1, w: 0.8, h: 0.35, fontFace: font, fontSize: 10, color: c.body, align: 'right'
+        });
+      }
+    }
 
     slides.forEach((slide, idx)=>{
       const s = pptx.addSlide();
@@ -2525,32 +2650,64 @@
       if(idx === 0){
         s.addShape('rect', { x: 0, y: 0, w: 13.33, h: 7.5, fill: { color: c.title } });
         s.addText(slide.title, {
-          x: 0.8, y: 2.7, w: 11.7, h: 1.6, fontFace: 'Arial', fontSize: 40, bold: true,
-          color: c.titleFontColor, align: 'left'
+          x: 0.8, y: 2.7, w: 11.7, h: 1.6, fontFace: font, fontSize: 40, bold: true,
+          color: c.titleFontColor, align: layout === 'statement' ? 'center' : 'left'
         });
         if(slide.bullets[0]){
           s.addText(slide.bullets[0], {
-            x: 0.8, y: 4.15, w: 11.7, h: 0.8, fontFace: 'Arial', fontSize: 18,
-            color: c.titleFontColor, align: 'left', transparency: 10
+            x: 0.8, y: 4.15, w: 11.7, h: 0.8, fontFace: font, fontSize: 18,
+            color: c.titleFontColor, align: layout === 'statement' ? 'center' : 'left', transparency: 10
           });
         }
-        s.addShape('rect', { x: 0.8, y: 2.5, w: 1.4, h: 0.06, fill: { color: c.accent } });
+        s.addShape('rect', { x: layout === 'statement' ? 5.97 : 0.8, y: 2.5, w: 1.4, h: 0.06, fill: { color: c.accent } });
+        if(footer){
+          s.addText(footer, {
+            x: 0.8, y: 7.0, w: 11.7, h: 0.35, fontFace: font, fontSize: 11, color: c.titleFontColor, align: layout === 'statement' ? 'center' : 'left', transparency: 20
+          });
+        }
+      } else if(layout === 'twocol'){
+        s.addShape('rect', { x: 0, y: 0, w: 13.33, h: 1.15, fill: { color: c.title } });
+        s.addText(slide.title, {
+          x: 0.6, y: 0, w: 12.1, h: 1.15, fontFace: font, fontSize: 26, bold: true,
+          color: c.titleFontColor, align: 'left', valign: 'middle'
+        });
+        const bullets = slide.bullets.length ? slide.bullets : ['—'];
+        const mid = Math.ceil(bullets.length / 2);
+        const colL = bullets.slice(0, mid).map(b => ({ text: b, options: { bullet: { code: '25CF', indent: 22 }, breakLine: true, paraSpaceAfter: 14 } }));
+        const colR = bullets.slice(mid).map(b => ({ text: b, options: { bullet: { code: '25CF', indent: 22 }, breakLine: true, paraSpaceAfter: 14 } }));
+        s.addText(colL, { x: 0.7, y: 1.7, w: 5.7, h: 5.0, fontFace: font, fontSize: 17, color: c.body, align: 'left', valign: 'top' });
+        if(colR.length){
+          s.addShape('line', { x: 6.65, y: 1.8, w: 0, h: 4.8, line: { color: c.accent, width: 1 } });
+          s.addText(colR, { x: 6.95, y: 1.7, w: 5.7, h: 5.0, fontFace: font, fontSize: 17, color: c.body, align: 'left', valign: 'top' });
+        }
+        addFooterBits(s, idx);
+      } else if(layout === 'statement'){
+        s.addShape('rect', { x: 0, y: 0.35, w: 0.12, h: 6.8, fill: { color: c.accent } });
+        s.addText(slide.title, {
+          x: 0.9, y: 2.3, w: 11.5, h: 1.8, fontFace: font, fontSize: 34, bold: true,
+          color: c.title, align: 'left', valign: 'middle'
+        });
+        const bulletText = (slide.bullets.length ? slide.bullets : ['—']).map(b => ({
+          text: b, options: { bullet: { code: '25CF', indent: 22 }, breakLine: true, paraSpaceAfter: 16 }
+        }));
+        s.addText(bulletText, {
+          x: 0.9, y: 4.1, w: 11.2, h: 2.8, fontFace: font, fontSize: 20, color: c.body, align: 'left', valign: 'top'
+        });
+        addFooterBits(s, idx);
       } else {
         s.addShape('rect', { x: 0, y: 0, w: 13.33, h: 1.15, fill: { color: c.title } });
         s.addText(slide.title, {
-          x: 0.6, y: 0, w: 12.1, h: 1.15, fontFace: 'Arial', fontSize: 26, bold: true,
+          x: 0.6, y: 0, w: 12.1, h: 1.15, fontFace: font, fontSize: 26, bold: true,
           color: c.titleFontColor, align: 'left', valign: 'middle'
         });
         const bulletText = (slide.bullets.length ? slide.bullets : ['—']).map(b => ({
           text: b, options: { bullet: { code: '25CF', indent: 22 }, breakLine: true, paraSpaceAfter: 14 }
         }));
         s.addText(bulletText, {
-          x: 0.9, y: 1.7, w: 11.5, h: 5.2, fontFace: 'Arial', fontSize: 18,
+          x: 0.9, y: 1.7, w: 11.5, h: 5.2, fontFace: font, fontSize: 18,
           color: c.body, align: 'left', valign: 'top'
         });
-        s.addText(String(idx + 1) + ' / ' + slides.length, {
-          x: 12.4, y: 7.1, w: 0.8, h: 0.35, fontFace: 'Arial', fontSize: 10, color: c.body, align: 'right'
-        });
+        addFooterBits(s, idx);
       }
     });
 
@@ -2567,10 +2724,14 @@
       pptTopicInput.focus();
       return;
     }
-    const count = parseInt(pptCountRange.value, 10) || 10;
+    const count = parseInt(pptCountNumber.value, 10) || parseInt(pptCountRange.value, 10) || 10;
     const customSlides = pptCustomSlides.map(s => s.trim()).filter(Boolean);
     const instructions = pptInstructionsInput.value.trim();
     const hasKey = !!currentProviderSettings().key;
+    const pptFont = pptFontSelect.value || 'Arial';
+    const pptLayout = pptLayoutSelect.value || 'classic';
+    const pptFooter = pptFooterInput.value.trim();
+    const pptNumbersOn = !!pptShowNumbers.checked;
 
     pptBusy = true;
     pptGenerateBtn.disabled = true;
@@ -2591,7 +2752,9 @@
       }
 
       setPptStatus('Designing and building your PowerPoint file…', true);
-      const fileName = await buildAndDownloadPptx(topic, pptSelectedTheme, slides);
+      const fileName = await buildAndDownloadPptx(topic, pptSelectedTheme, slides, {
+        font: pptFont, layout: pptLayout, footer: pptFooter, showNumbers: pptNumbersOn
+      });
 
       pptPreview.innerHTML = '';
       slides.forEach((sl, i)=>{
@@ -3015,6 +3178,12 @@ console.log(sum(2, 3)); // 5` }
         ? "Mr. Kenil Thakkar is the manager, sir."
         : "The manager of Aura AI Chat is Mr. Kenil Thakkar.";
     }
+    // "Who is your boss"
+    if(/who\s*(is|'s)?\s*(your\s+)?boss/.test(t)){
+      return companionMode
+        ? "Mr. Dhyan Panchal is my boss, sir."
+        : "My boss is Mr. Dhyan Panchal.";
+    }
     if(companionMode && /(available|online|24\s*\/?\s*7|all day|every ?day|around the clock)/.test(t)){
       return "Correct, sir — I run entirely within this browser tab, so I'm on standby 24/7. Just say “Aura” whenever you need me.";
     }
@@ -3219,6 +3388,8 @@ console.log(sum(2, 3)); // 5` }
       /who\s*(is|'s)?\s*(your\s+)?(creator|developer|maker|owner|founder)|who\s+(made|built|created|developed|designed)\s+you/i.test(text);
     const managerMatch = !wasImageGen && !wasVideoGen && !wasCodeGen &&
       /who\s*(is|'s)?\s*(your\s+)?(manager|project\s*manager|pm\b)/i.test(text);
+    const bossMatch = !wasImageGen && !wasVideoGen && !wasCodeGen &&
+      /who\s*(is|'s)?\s*(your\s+)?boss/i.test(text);
     if(creatorMatch){
       setTimeout(()=>{
         deliverReply(
@@ -3236,6 +3407,17 @@ console.log(sum(2, 3)); // 5` }
           companionMode
             ? "Mr. Kenil Thakkar is the manager, sir."
             : "The manager of Aura AI Chat is Mr. Kenil Thakkar.",
+          false
+        );
+      }, 350);
+      return;
+    }
+    if(bossMatch){
+      setTimeout(()=>{
+        deliverReply(
+          companionMode
+            ? "Mr. Dhyan Panchal is my boss, sir."
+            : "My boss is Mr. Dhyan Panchal.",
           false
         );
       }, 350);
